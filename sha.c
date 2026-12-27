@@ -12,3 +12,21 @@ static void store(uint8_t *p, uint64_t x){
     for(int i = 0; i < 8; ++i)
         p[i] = (uint8_t)(x >> (56 - 8*i));
 }
+
+static uint8_t *pad(const uint8_t *M, size_t len, size_t *padded_len){
+    uint64_t l = (uint64_t)len * 8;
+    uint64_t k = (512 + 447 - (l % 512)) % 512;
+    size_t total = (size_t)((l + 1 + k + 64) / 8);
+
+    uint8_t *padded = calloc(total, 1);
+    if(padded == NULL) return NULL;
+
+    for(size_t i = 0; i < len; ++i)
+        padded[i] = M[i];
+
+    padded[len] = 0x80;
+    store(padded + total - 8, l);
+
+    *padded_len = total;
+    return padded;
+}
