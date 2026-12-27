@@ -30,3 +30,10 @@ static uint8_t *pad(const uint8_t *M, size_t len, size_t *padded_len){
     *padded_len = total;
     return padded;
 }
+
+static void schedule(const uint8_t *block, uint32_t W[80]){
+    for(int i = 0; i < 16; ++i)
+        W[i] = load(block + 4*i);
+    for(int i = 16; i < 80; ++i)
+        W[i] = rotl32(W[i-3] ^ W[i-8] ^ W[i-14] ^ W[i-16], (uint32_t)1);
+}
