@@ -37,3 +37,48 @@ static void schedule(const uint8_t *block, uint32_t W[80]){
     for(int i = 16; i < 80; ++i)
         W[i] = rotl32(W[i-3] ^ W[i-8] ^ W[i-14] ^ W[i-16], (uint32_t)1);
 }
+
+static uint32_t Ch(uint32_t x, uint32_t y, uint32_t z){
+    return (x & y) ^ (~x & z);
+}
+
+static uint32_t Parity(uint32_t x, uint32_t y, uint32_t z){
+    return x ^ y ^ z;
+}
+
+static uint32_t Maj(uint32_t x, uint32_t y, uint32_t z){
+    return (x & y) ^ (x & z) ^ (y & z);
+}
+
+static uint32_t f(uint32_t t, uint32_t x, uint32_t y, uint32_t z){
+    if(t < 20)  
+        return Ch(x, y, z);
+    if(t < 40)
+        return Parity(x, y, z);
+    if(t < 60)
+        return Maj(x, y, z);
+    return Parity(x, y, z);
+}
+
+static const uint32_t K[4] = {0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6};
+
+static void process(const uint8_t *block, uint32_t H[5]){
+    uint32_t W[80];
+    schedule(block, W);
+    
+    uint32_t a = H[0], b = H[1], c = H[2], d = H[3], e = H[4];
+    for(int i = 0; i < 80; ++i){
+        uint32_t T = rotl32(a, 5) + f(i, b, c, d) + e + K[i/20] + W[i];
+        e = d;
+        d = c;
+        c = rotl32(b, 30);
+        b = a;
+        a = T;
+    }
+
+    H[0] += a;
+    H[1] += b;
+    H[2] += c;
+    H[3] += d;
+    H[4] += e;
+}
