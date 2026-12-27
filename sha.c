@@ -104,3 +104,13 @@ int sha1(const uint8_t *M, size_t len, uint8_t result[20]){
 
     return 0;
 }
+
+void init(sha1_ctx *ctx){
+    ctx->H[0] = 0x67452301;
+    ctx->H[1] = 0xefcdab89;
+    ctx->H[2] = 0x98badcfe;
+    ctx->H[3] = 0x10325476;
+    ctx->H[4] = 0xc3d2e1f0;
+    ctx->total_len = 0;
+    ctx->buff_len = 0;
+}
