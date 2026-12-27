@@ -1,4 +1,5 @@
 #include "sha.h"
+#include <stdlib.h>
 
 static uint32_t rotl32(uint32_t x, uint32_t n){
     return (x << n) | (x >> (32 - n));
@@ -81,4 +82,25 @@ static void process(const uint8_t *block, uint32_t H[5]){
     H[2] += c;
     H[3] += d;
     H[4] += e;
+}
+
+int sha1(const uint8_t *M, size_t len, uint8_t result[20]){
+    uint32_t H[5] = {0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0};
+    
+    size_t padded_len = 0;
+    uint8_t *padded = pad(M, len, &padded_len);
+    if(padded == NULL) return -1;
+
+    for(size_t i = 0; i < padded_len; i += 64){
+        const uint8_t *block = padded + i;
+        process(block, H);
+    }
+
+    free(padded);
+
+    for(int i = 0; i < 5; ++i)
+        for(int j = 0; j < 4; ++j)
+            result[i*4 + j] = (uint8_t)(H[i] >> (24 - 8*j));
+
+    return 0;
 }
