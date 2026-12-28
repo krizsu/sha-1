@@ -84,7 +84,7 @@ static void process(const uint8_t *block, uint32_t H[5]){
     H[4] += e;
 }
 
-int sha1(const uint8_t *M, size_t len, uint8_t result[20]){
+int sha1_compute(const uint8_t *M, size_t len, uint8_t result[20]){
     uint32_t H[5] = {0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0};
     
     size_t padded_len = 0;
@@ -126,4 +126,26 @@ void sha1_update(sha1_ctx *ctx, const void *data, size_t len){
             ctx->buff_len = 0;
         }
     }
+}
+
+void sha1(sha1_ctx *ctx, uint8_t result[20]){
+    uint64_t l = ctx->total_len * 8;
+
+    ctx->buff[ctx->buff_len++] = 0x80;
+    if(ctx->buff_len > 56){
+        for(; ctx->buff_len < 64;) 
+            ctx->buff[ctx->buff_len++] = 0;
+        process(ctx->buff, ctx->H);
+        ctx->buff_len = 0;
+    }
+    
+    for(; ctx->buff_len < 56;)
+        ctx->buff[ctx->buff_len++] = 0;
+    
+    store(ctx->buff + 56, l);
+    process(ctx->buff, ctx->H);
+
+    for(int i = 0; i < 5; ++i)
+        for(int j = 0; j < 4; ++j)
+            result[i*4 + j] = (uint8_t)(ctx->H[i] >> (24 - 8*j));
 }
