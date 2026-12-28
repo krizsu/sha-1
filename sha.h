@@ -13,6 +13,7 @@ typedef struct{
     size_t buff_len;
 } sha1_ctx;
 
-void init(sha1_ctx *ctx);
+void sha1_init(sha1_ctx *ctx);
+void sha1_update(sha1_ctx *ctx, const void *data, size_t len);
 
 #endif

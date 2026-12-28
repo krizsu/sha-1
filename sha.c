@@ -105,7 +105,7 @@ int sha1(const uint8_t *M, size_t len, uint8_t result[20]){
     return 0;
 }
 
-void init(sha1_ctx *ctx){
+void sha1_init(sha1_ctx *ctx){
     ctx->H[0] = 0x67452301;
     ctx->H[1] = 0xefcdab89;
     ctx->H[2] = 0x98badcfe;
@@ -113,4 +113,17 @@ void init(sha1_ctx *ctx){
     ctx->H[4] = 0xc3d2e1f0;
     ctx->total_len = 0;
     ctx->buff_len = 0;
+}
+
+void sha1_update(sha1_ctx *ctx, const void *data, size_t len){
+    const uint8_t *x = data;
+    ctx->total_len += len;
+    
+    for(size_t i = 0; i < len; ++i){
+        ctx->buff[ctx->buff_len++] = x[i];
+        if(ctx->buff_len == 64){
+            process(ctx->buff, ctx->H);
+            ctx->buff_len = 0;
+        }
+    }
 }
